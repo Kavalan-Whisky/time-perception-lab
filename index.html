@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>時間知覺實驗室 Time Perception Lab｜複製作業・oddball・kappa/tau 效應</title>
+<style>
+:root{--bg:#101418;--card:#1a2129;--card2:#222c37;--ink:#eef3f7;--mut:#9fb0bf;--acc:#ffb703;--acc2:#4cc9f0;--ok:#80ed99;--bad:#ff8fa3;--line:#33414f}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 560px at 15% -10%,#1d3557 0,var(--bg) 55%);color:var(--ink);font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+header{padding:22px 16px 6px;max-width:960px;margin:auto}
+h1{margin:0;font-size:1.7rem}
+h1 .en{color:var(--acc);font-size:1rem;display:block;letter-spacing:.18em;text-transform:uppercase}
+.sub{color:var(--mut);margin:.4em 0 0}
+main{max-width:960px;margin:auto;padding:12px 16px 40px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav.tabs button{flex:1 1 130px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:.98rem;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--acc);color:#241a00;font-weight:700;border-color:var(--acc)}
+section.panel{display:none}section.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{margin:.1em 0 .5em;font-size:1.2rem}
+.card h3{margin:.9em 0 .3em;font-size:1.02rem;color:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--acc)}
+.stat span{color:var(--mut);font-size:.85rem}
+button.act{background:var(--acc);color:#241a00;border:0;border-radius:10px;padding:11px 18px;font-size:1rem;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:transparent;color:var(--acc2);border:1px solid var(--acc2);border-radius:10px;padding:10px 15px;font-size:.95rem;cursor:pointer;margin:4px 4px 4px 0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stage{min-height:190px;background:#0a0e12;border:1px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:16px;text-align:center}
+.dot{width:74px;height:74px;border-radius:50%;background:var(--acc2);transition:opacity .08s}
+.dot.odd{background:var(--acc);border-radius:14px}
+.dot.off{opacity:.07}
+.bigword{font-size:1.5rem;font-weight:700}
+.feedback{min-height:1.6em;text-align:center;font-weight:700}
+.feedback.ok{color:var(--ok)}.feedback.bad{color:var(--bad)}
+.note{color:var(--mut);font-size:.92rem}
+label{display:block;margin:.6em 0 .2em;color:var(--mut);font-size:.92rem}
+input,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0a0e12;color:var(--ink);font-size:1rem}
+input[type=range]{padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+canvas{max-width:100%;background:#0a0e12;border:1px solid var(--line);border-radius:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.chip.on{background:var(--acc2);color:#04222e;font-weight:700}
+footer{max-width:960px;margin:auto;padding:0 16px 36px;color:var(--mut);font-size:.86rem}
+@media(max-width:560px){h1{font-size:1.4rem}.dot{width:58px;height:58px}}
+</style>
+</head>
+<body>
+<header>
+<h1><span class="en">Time Perception Lab</span>⏱️ 時間知覺實驗室</h1>
+<p class="sub">親自體驗心理學經典的時間錯覺：時距複製、oddball 效應、填充 vs 空白間隔、前瞻 vs 回溯計時、kappa／tau 效應，並估計你自己的 Weber 分數。</p>
+</header>
+<main>
+<nav class="tabs" role="tablist">
+<button role="tab" data-tab="repro" aria-selected="true">🎯 時距複製</button>
+<button role="tab" data-tab="oddball" aria-selected="false">🔶 Oddball</button>
+<button role="tab" data-tab="filled" aria-selected="false">🎵 填充 vs 空白</button>
+<button role="tab" data-tab="prosp" aria-selected="false">🧠 前瞻 vs 回溯</button>
+<button role="tab" data-tab="kappa" aria-selected="false">📏 Kappa／Tau</button>
+<button role="tab" data-tab="results" aria-selected="false">📊 我的結果</button>
+</nav>
+
+<section class="panel on" id="panel-repro">
+<div class="card">
+<h2>時距複製作業（reproduction task）</h2>
+<p class="note">先看一段刺激持續多久，然後憑感覺複製同樣長的時間。心理物理學發現：複製誤差大致隨時距成比例放大（純量性質，scalar property），這正是 Weber 定律在時間知覺上的表現。請勿在心中默數——用「感覺」作答。</p>
+<label>目標時距</label>
+<div class="chips" id="reproTargets">
+<button class="chip" data-ms="2000">2 秒</button>
+<button class="chip on" data-ms="4000">4 秒</button>
+<button class="chip" data-ms="6000">6 秒</button>
+<button class="chip" data-ms="8000">8 秒</button>
+<button class="chip" data-ms="random">隨機 2–9 秒</button>
+</div>
+<div class="stage" style="margin-top:12px">
+<div class="dot off" id="reproDot"></div>
+<div class="note" id="reproMsg">按「開始示範」，盯著圓點看它亮多久。</div>
+</div>
+<p class="feedback" id="reproFb"></p>
+<button class="act" id="btnReproDemo">開始示範</button>
+<button class="ghost" id="btnReproStart" disabled>開始複製（按下）</button>
+<button class="ghost" id="btnReproStop" disabled>停止（覺得夠了就按）</button>
+</div>
+</section>
+
+<section class="panel" id="panel-oddball">
+<div class="card">
+<h2>Oddball 效應：罕見刺激「感覺更久」</h2>
+<p class="note">一連串相同的藍色圓點中，會混入一個不同的橘色方塊。其實每個刺激持續時間完全相同，但多數人覺得那個「怪咖」出現得比較久——這稱為 oddball 效應，常被解釋為新奇刺激攫取了更多注意力與編碼資源。</p>
+<div class="stage">
+<div class="dot off" id="oddDot"></div>
+<div class="note" id="oddMsg">共 9 個刺激，每個 800 毫秒。注意那個不同的。</div>
+</div>
+<div id="oddAnswer" hidden>
+<label for="oddSlider">你覺得橘色方塊出現了多久？（相對一般圓點的倍率）</label>
+<input type="range" id="oddSlider" min="50" max="200" value="100">
+<p class="note">目前估計：<b id="oddSliderVal">1.00 倍</b>（即 800 毫秒）</p>
+<button class="act" id="btnOddSubmit">送出估計</button>
+</div>
+<p class="feedback" id="oddFb"></p>
+<button class="act" id="btnOddStart">開始序列</button>
+</div>
+</section>
+
+<section class="panel" id="panel-filled">
+<div class="card">
+<h2>填充 vs 空白間隔（filled-duration illusion）</h2>
+<p class="note">兩段相同長度的時間：一段被一連串閃爍「填滿」，一段完全空白。被填滿的間隔通常被知覺為更長。兩段都看完後，分別複製它們的長度，順序隨機。</p>
+<div class="stage">
+<div class="dot off" id="fillDot"></div>
+<div class="note" id="fillMsg">按開始，依序觀看兩段間隔（各 4 秒）。</div>
+</div>
+<p class="feedback" id="fillFb"></p>
+<button class="act" id="btnFillStart">開始第一段</button>
+<button class="ghost" id="btnFillStart2" disabled>開始第二段</button>
+<button class="ghost" id="btnFillRepStart" disabled>開始複製</button>
+<button class="ghost" id="btnFillRepStop" disabled>停止複製</button>
+</div>
+</section>
+
+<section class="panel" id="panel-prosp">
+<div class="card">
+<h2>前瞻 vs 回溯計時</h2>
+<p class="note">「前瞻」計時：事先知道要計時，注意力分配給時間本身；「回溯」計時：事後才被問剛才過了多久，只能靠記憶中留下的事件量推估。經典發現：忙碌充實的時段，回溯起來覺得長，前瞻當下卻覺得短。</p>
+<h3>任務 A（前瞻）</h3>
+<p class="note">接下來畫面會顯示一串文字約 10 秒。請同時在心裡感受時間流逝，結束後估計經過幾秒。</p>
+<div class="stage"><div class="bigword" id="prospWord">準備好後按開始</div>
+<div class="note" id="prospMsg"></div></div>
+<button class="act" id="btnProspStart">開始任務 A</button>
+<div id="prospAnswer" hidden>
+<label for="prospEst">剛才經過了幾秒？</label>
+<div class="row"><input type="number" id="prospEst" min="1" max="60" step="0.5" value="10">
+<button class="act" id="btnProspSubmit">送出</button></div>
+</div>
+<p class="feedback" id="prospFb"></p>
+<h3>任務 B（回溯）</h3>
+<p class="note">先做一個小任務：數一數下面段落裡「的」出現幾次。做完按完成——然後會有一個問題。</p>
+<div class="card" style="background:var(--card2)"><p id="retroText"></p></div>
+<label for="retroCount">「的」出現幾次？</label>
+<div class="row"><input type="number" id="retroCount" min="0" max="99">
+<button class="act" id="btnRetroDone">完成計數</button></div>
+<div id="retroAnswer" hidden>
+<label for="retroEst">回溯問題：從你開始數到現在，大約過了幾秒？</label>
+<div class="row"><input type="number" id="retroEst" min="1" max="600" step="1" value="30">
+<button class="act" id="btnRetroSubmit">送出</button></div>
+</div>
+<p class="feedback" id="retroFb"></p>
+</div>
+</section>
+
+<section class="panel" id="panel-kappa">
+<div class="card">
+<h2>Kappa 與 Tau 效應：空間與時間互相污染</h2>
+<p class="note"><b>Kappa 效應</b>：兩段相同時間間隔，空間距離較大的那段被覺得更久。<b>Tau 效應</b>：兩段相同空間距離，時間間隔較長的那段被覺得距離更大。播放後憑感覺二選一。</p>
+<canvas id="kappaCanvas" width="860" height="240"></canvas>
+<p class="feedback" id="kappaFb"></p>
+<button class="act" id="btnKappaPlay">播放 Kappa 試次（比時間）</button>
+<button class="ghost" id="btnKappaA" disabled>第一段比較久</button>
+<button class="ghost" id="btnKappaB" disabled>第二段比較久</button>
+<br>
+<button class="act" id="btnTauPlay">播放 Tau 試次（比距離）</button>
+<button class="ghost" id="btnTauA" disabled>第一段距離較大</button>
+<button class="ghost" id="btnTauB" disabled>第二段距離較大</button>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><b id="kappaStat">—</b><span>Kappa 一致反應</span></div>
+<div class="stat"><b id="tauStat">—</b><span>Tau 一致反應</span></div>
+</div>
+</div>
+</section>
+
+<section class="panel" id="panel-results">
+<div class="card">
+<h2>我的結果總覽</h2>
+<div class="grid">
+<div class="stat"><b id="rsN">0</b><span>複製試次數</span></div>
+<div class="stat"><b id="rsRatio">—</b><span>平均複製比（1.00=完美）</span></div>
+<div class="stat"><b id="rsAbs">—</b><span>平均絕對誤差</span></div>
+<div class="stat"><b id="rsWeber">—</b><span>Weber 分數估計（CV）</span></div>
+</div>
+<p class="note">Weber 分數 = 複製反應的變異係數（標準差／平均），依各目標時距分組計算後平均。文獻中時間辨別的 Weber 分數約 0.1–0.2；數值越小代表計時越穩定。至少在同一時距做 3 次以上估計才較有意義。</p>
+<canvas id="chart" width="860" height="420"></canvas>
+<p class="note">散點圖：橫軸目標時距、縱軸你的複製時距；斜線為完美複製。點在線下＝複製太短，線上＝太長。</p>
+<div id="kindTable"></div>
+<p><button class="ghost" id="btnExport">匯出 JSON</button>
+<button class="ghost" id="btnReset">清除所有結果</button></p>
+</div>
+</section>
+</main>
+<footer>
+<p><strong>免責聲明：</strong>本頁為非營利的教育演示，呈現心理學文獻中的時間知覺現象，不構成醫療、心理衡鑑或診斷工具；個人結果受注意力、裝置延遲與作答策略影響，不能用來判斷任何健康狀態。所有資料只儲存在你瀏覽器的 localStorage。</p>
+</footer>
+
+<script>
+"use strict";
+/* ============ core model (pure, injectable clock) ============ */
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const KIND_LABELS={reproduction:"時距複製",oddball:"Oddball 估計",filled:"填充間隔複製",
+  empty:"空白間隔複製",prospective:"前瞻估計",retrospective:"回溯估計"};
+function makeTrial(kind,targetMs,responseMs,meta){
+  if(!(targetMs>0)||!(responseMs>=0))return null;
+  return {kind,targetMs,responseMs,ratio:responseMs/targetMs,
+    signedPct:(responseMs-targetMs)/targetMs*100,
+    absPct:Math.abs(responseMs-targetMs)/targetMs*100,meta:meta||{}};
+}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function sd(a){if(a.length<2)return null;const m=mean(a);
+  return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1));}
+function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);
+  const i=Math.floor(s.length/2);return s.length%2?s[i]:(s[i-1]+s[i])/2;}
+function summarize(trials){
+  const ratios=trials.map(t=>t.ratio);
+  return {n:trials.length,meanRatio:mean(ratios),medianRatio:median(ratios),
+    sdRatio:sd(ratios),meanAbsPct:mean(trials.map(t=>t.absPct)),
+    meanSignedPct:mean(trials.map(t=>t.signedPct))};
+}
+/* Weber fraction estimate: per-target coefficient of variation of the
+   reproduced durations, averaged across targets with >=2 trials
+   (weighted by trial count). Falls back to CV of ratios if ungroupable. */
+function weberFraction(trials){
+  const groups=new Map();
+  for(const t of trials){if(!groups.has(t.targetMs))groups.set(t.targetMs,[]);
+    groups.get(t.targetMs).push(t.responseMs);}
+  let wsum=0,w=0;const perTarget=[];
+  for(const [target,resps] of groups){
+    if(resps.length>=2){const cv=sd(resps)/mean(resps);
+      perTarget.push({targetMs:target,n:resps.length,cv,meanResponse:mean(resps)});
+      wsum+=cv*resps.length;w+=resps.length;}}
+  if(w)return {weber:wsum/w,perTarget,method:"per-target CV"};
+  if(trials.length>=2){const r=trials.map(t=>t.ratio);
+    return {weber:sd(r)/mean(r),perTarget,method:"ratio CV (fallback)"};}
+  return {weber:null,perTarget,method:"insufficient data"};
+}
+/* Oddball sequence: n stimuli, exactly one oddball, never first or last,
+   every stimulus the SAME duration — that equality is the point. */
+function generateOddball(rng,n,standardMs){
+  rng=rng||Math.random;n=n||9;standardMs=standardMs||800;
+  const oddIndex=2+Math.floor(rng()*(n-4));
+  const items=Array.from({length:n},(_,i)=>({index:i,oddball:i===oddIndex,durationMs:standardMs}));
+  return {items,oddIndex,standardMs,n};
+}
+/* Filled vs empty: same total duration; filled gets ticks every tickMs. */
+function planFilledEmpty(rng,durationMs,tickMs){
+  rng=rng||Math.random;durationMs=durationMs||4000;tickMs=tickMs||250;
+  const filledFirst=rng()<0.5;
+  const ticks=Math.floor(durationMs/tickMs);
+  return {durationMs,tickMs,ticks,order:filledFirst?["filled","empty"]:["empty","filled"]};
+}
+/* Kappa: equal time intervals, unequal distances.
+   Tau: equal distances, unequal time intervals. */
+function generateKappaTrial(rng){
+  rng=rng||Math.random;
+  const intervalMs=700+Math.floor(rng()*500);
+  const small=0.25+rng()*0.15,big=small+0.3+rng()*0.2;
+  const bigFirst=rng()<0.5;
+  return {kind:"kappa",intervalMs,
+    distances:bigFirst?[big,small]:[small,big],
+    kappaPrediction:bigFirst?"A":"B"}; /* larger distance feels longer */
+}
+function generateTauTrial(rng){
+  rng=rng||Math.random;
+  const distance=0.45+rng()*0.2;
+  const short=500+Math.floor(rng()*300),long=short+600+Math.floor(rng()*500);
+  const longFirst=rng()<0.5;
+  return {kind:"tau",distance,intervals:longFirst?[long,short]:[short,long],
+    tauPrediction:longFirst?"A":"B"}; /* longer time feels farther */
+}
+function scoreChoice(trial,choice){
+  const pred=trial.kind==="kappa"?trial.kappaPrediction:trial.tauPrediction;
+  return {choice,consistent:choice===pred};
+}
+const RETRO_TEXT="時間的知覺是心理學裡迷人的主題。當我們專注的時候，時間的流逝似乎變慢；當我們沉浸在喜歡的事情裡，時間的腳步又好像加快。研究者的任務，是把這種主觀的感覺轉化成可以測量的數據，藉此理解大腦如何編碼時間的長度。";
+function countChar(text,ch){return [...text].filter(c=>c===ch).length;}
+
+/* ============ state ============ */
+const LS_KEY="time-perception-lab-v1";
+const state={trials:[],kappa:{consistent:0,total:0},tau:{consistent:0,total:0}};
+let nowFn=()=>(typeof performance!=="undefined"?performance.now():Date.now());
+function setNow(fn){nowFn=fn;}
+function now(){return nowFn();}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(LS_KEY)||"null");if(!s)return;
+  if(Array.isArray(s.trials))state.trials=s.trials.filter(t=>t&&t.targetMs>0);
+  if(s.kappa)state.kappa=s.kappa;if(s.tau)state.tau=s.tau;}catch(e){}}
+function recordTrial(kind,targetMs,responseMs,meta){
+  const t=makeTrial(kind,targetMs,responseMs,meta);if(!t)return null;
+  state.trials.push(t);save();return t;}
+/* injectable reproduction timer: UI and tests share this path */
+let reproStart=null,reproTarget=null,reproKind="reproduction";
+function beginReproduction(targetMs,kind){reproTarget=targetMs;reproKind=kind||"reproduction";
+  reproStart=now();return reproStart;}
+function endReproduction(){if(reproStart==null)return null;
+  const elapsed=now()-reproStart;const t=recordTrial(reproKind,reproTarget,elapsed);
+  reproStart=null;return t;}
+function recordChoice(trial,choice){const r=scoreChoice(trial,choice);
+  const bucket=state[trial.kind];bucket.total++;if(r.consistent)bucket.consistent++;
+  save();return r;}
+function trialsOf(kind){return state.trials.filter(t=>t.kind===kind);}
+function resetAll(){state.trials=[];state.kappa={consistent:0,total:0};
+  state.tau={consistent:0,total:0};save();}
+
+/* ============ UI ============ */
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  document.querySelectorAll("section.panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+b.dataset.tab));
+  if(b.dataset.tab==="results")renderResults();
+  if(b.dataset.tab==="kappa")drawKappaScene(null);
+}));
+const fmtS=ms=>(ms/1000).toFixed(2)+" 秒";
+function fb(el,text,cls){el.textContent=text;el.className="feedback "+(cls||"");}
+
+/* --- reproduction --- */
+let reproChoice=4000,currentTarget=null;
+$("reproTargets").addEventListener("click",e=>{const b=e.target.closest("[data-ms]");if(!b)return;
+  document.querySelectorAll("#reproTargets .chip").forEach(c=>c.classList.toggle("on",c===b));
+  reproChoice=b.dataset.ms==="random"?"random":+b.dataset.ms;});
+$("btnReproDemo").addEventListener("click",()=>{
+  currentTarget=reproChoice==="random"?2000+Math.round(Math.random()*7000):reproChoice;
+  $("btnReproDemo").disabled=true;$("btnReproStart").disabled=true;$("btnReproStop").disabled=true;
+  $("reproMsg").textContent="看著圓點……";fb($("reproFb"),"");
+  setTimeout(()=>{$("reproDot").classList.remove("off");
+    setTimeout(()=>{$("reproDot").classList.add("off");
+      $("reproMsg").textContent="示範結束。準備好就按「開始複製」，覺得時間到了按「停止」。";
+      $("btnReproStart").disabled=false;$("btnReproDemo").disabled=false;},currentTarget);
+  },600);});
+$("btnReproStart").addEventListener("click",()=>{beginReproduction(currentTarget,"reproduction");
+  $("reproDot").classList.remove("off");$("btnReproStart").disabled=true;$("btnReproStop").disabled=false;
+  $("reproMsg").textContent="複製中……覺得夠了就按停止。";});
+$("btnReproStop").addEventListener("click",()=>{const t=endReproduction();
+  $("reproDot").classList.add("off");$("btnReproStop").disabled=true;
+  if(t)fb($("reproFb"),`目標 ${fmtS(t.targetMs)}，你複製了 ${fmtS(t.responseMs)}（比值 ${t.ratio.toFixed(2)}，誤差 ${t.signedPct>=0?"+":""}${t.signedPct.toFixed(1)}%）`,
+    t.absPct<=15?"ok":"bad");});
+
+/* --- oddball --- */
+let oddSeq=null;
+$("btnOddStart").addEventListener("click",()=>{
+  oddSeq=generateOddball(Math.random,9,800);
+  $("btnOddStart").disabled=true;$("oddAnswer").hidden=true;fb($("oddFb"),"");
+  let i=0;const dot=$("oddDot");
+  const step=()=>{if(i>=oddSeq.items.length){dot.classList.add("off");dot.classList.remove("odd");
+      $("oddMsg").textContent="序列結束。橘色方塊其實出現多久？";
+      $("oddAnswer").hidden=false;$("btnOddStart").disabled=false;return;}
+    const item=oddSeq.items[i];
+    dot.classList.toggle("odd",item.oddball);dot.classList.remove("off");
+    $("oddMsg").textContent=`第 ${i+1} / ${oddSeq.n} 個刺激`;
+    setTimeout(()=>{dot.classList.add("off");i++;setTimeout(step,250);},item.durationMs);};
+  step();});
+$("oddSlider").addEventListener("input",e=>{const r=+e.target.value/100;
+  $("oddSliderVal").textContent=r.toFixed(2)+` 倍（即 ${Math.round(800*r)} 毫秒）`;});
+$("btnOddSubmit").addEventListener("click",()=>{if(!oddSeq)return;
+  const est=800*(+$("oddSlider").value)/100;
+  const t=recordTrial("oddball",800,est,{oddIndex:oddSeq.oddIndex});
+  fb($("oddFb"),t.ratio>1.02?`你估計 ${Math.round(est)} 毫秒——比實際的 800 毫秒長，正是 oddball 效應！`
+    :t.ratio<0.98?`你估計 ${Math.round(est)} 毫秒，比實際 800 毫秒短；多數人會高估，你這次相反。`
+    :"你估計得幾乎完美（實際 800 毫秒，與其他刺激完全相同）。","ok");
+  $("oddAnswer").hidden=true;});
+
+/* --- filled vs empty --- */
+let fillPlan=null,fillStage=0; /* 0 idle,1 watching,2 reproduce */
+function playInterval(kind,done){
+  const dot=$("fillDot");dot.classList.remove("odd");
+  if(kind==="filled"){let n=0;const iv=setInterval(()=>{dot.classList.toggle("off");
+      if(++n>=fillPlan.ticks*2){clearInterval(iv);dot.classList.add("off");done();}},fillPlan.tickMs/2);}
+  else{dot.classList.add("off");setTimeout(done,fillPlan.durationMs);}
+}
+$("btnFillStart").addEventListener("click",()=>{
+  fillPlan=planFilledEmpty(Math.random,4000,250);fillStage=1;
+  $("btnFillStart").disabled=true;fb($("fillFb"),"");
+  $("fillMsg").textContent="第一段進行中……（不要默數）";
+  playInterval(fillPlan.order[0],()=>{
+    $("fillMsg").textContent="第一段結束。按「開始複製」重現它的長度。";
+    $("btnFillRepStart").disabled=false;});});
+$("btnFillStart2").addEventListener("click",()=>{
+  $("btnFillStart2").disabled=true;fillStage=2;
+  $("fillMsg").textContent="第二段進行中……";
+  playInterval(fillPlan.order[1],()=>{
+    $("fillMsg").textContent="第二段結束。複製它的長度。";
+    $("btnFillRepStart").disabled=false;});});
+$("btnFillRepStart").addEventListener("click",()=>{
+  const kind=fillPlan.order[fillStage-1];
+  beginReproduction(fillPlan.durationMs,kind);
+  $("fillDot").classList.remove("off");
+  $("btnFillRepStart").disabled=true;$("btnFillRepStop").disabled=false;});
+$("btnFillRepStop").addEventListener("click",()=>{const t=endReproduction();
+  $("fillDot").classList.add("off");$("btnFillRepStop").disabled=true;
+  if(fillStage===1){$("btnFillStart2").disabled=false;
+    $("fillMsg").textContent="第一段複製完成。接著看第二段。";}
+  else{const f=trialsOf("filled").slice(-1)[0],e=trialsOf("empty").slice(-1)[0];
+    if(f&&e)fb($("fillFb"),
+      `填充間隔複製 ${fmtS(f.responseMs)}、空白間隔複製 ${fmtS(e.responseMs)}（實際都是 4.00 秒）。`+
+      (f.responseMs>e.responseMs?"填充的被你複製得更長——符合 filled-duration 錯覺。":"這次填充的沒有比較長，錯覺並非每次都出現。"),"ok");
+    $("btnFillStart").disabled=false;fillStage=0;}});
+
+/* --- prospective / retrospective --- */
+const WORDS=["蘋果","河流","時鐘","書本","月亮","火車","花園","音樂","海洋","燈塔"];
+let prospT0=null,retroT0=null;
+$("btnProspStart").addEventListener("click",()=>{
+  $("btnProspStart").disabled=true;$("prospAnswer").hidden=true;fb($("prospFb"),"");
+  let i=0;prospT0=now();
+  const iv=setInterval(()=>{$("prospWord").textContent=WORDS[i%WORDS.length];i++;},1000);
+  $("prospWord").textContent=WORDS[0];
+  setTimeout(()=>{clearInterval(iv);$("prospWord").textContent="結束";
+    $("prospMsg").textContent="剛才經過了幾秒？";$("prospAnswer").hidden=false;
+    $("btnProspStart").disabled=false;},10000);});
+$("btnProspSubmit").addEventListener("click",()=>{
+  const est=(+$("prospEst").value)*1000;const actual=10000;
+  const t=recordTrial("prospective",actual,est);
+  if(t)fb($("prospFb"),`實際 10.0 秒，你估計 ${(est/1000).toFixed(1)} 秒（比值 ${t.ratio.toFixed(2)}）。前瞻計時時注意力被時間佔用，常覺得時間變慢、估計偏長。`,"ok");
+  $("prospAnswer").hidden=true;});
+$("retroText").textContent=RETRO_TEXT;
+retroT0=now();
+$("btnRetroDone").addEventListener("click",()=>{
+  const actual=now()-retroT0;const ans=countChar(RETRO_TEXT,"的");
+  const mine=+$("retroCount").value;
+  fb($("retroFb"),mine===ans?`答對了，「的」共 ${ans} 個。`:`「的」其實有 ${ans} 個（你答 ${mine||0}）。`,"ok");
+  $("retroAnswer").hidden=false;$("btnRetroDone").disabled=true;
+  $("retroAnswer").dataset.actual=actual;});
+$("btnRetroSubmit").addEventListener("click",()=>{
+  const actual=+$("retroAnswer").dataset.actual||0;
+  const est=(+$("retroEst").value)*1000;
+  const t=recordTrial("retrospective",actual,est);
+  if(t)fb($("retroFb"),`實際約 ${(actual/1000).toFixed(1)} 秒，你回溯估計 ${(est/1000).toFixed(0)} 秒（比值 ${t.ratio.toFixed(2)}）。回溯估計靠記憶事件量，內容越豐富通常估得越長。`,"ok");
+  $("retroAnswer").hidden=true;});
+
+/* --- kappa / tau --- */
+let kappaTrial=null,tauTrial=null;
+function drawKappaScene(active){
+  const c=$("kappaCanvas");if(!c)return;const ctx=c.getContext&&c.getContext("2d");
+  if(!ctx)return;
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="#9fb0bf";ctx.font="16px system-ui";
+  ctx.fillText("第一段",30,40);ctx.fillText("第二段",30,150);
+  const drawPair=(y,d,lit)=>{const x1=120,x2=120+d*(c.width-220);
+    ctx.strokeStyle="#33414f";ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+    [x1,x2].forEach((x,i)=>{ctx.beginPath();ctx.arc(x,y,15,0,7);
+      ctx.fillStyle=(lit===i)?"#ffb703":"#4cc9f0";ctx.fill();});};
+  const dA=kappaTrial?kappaTrial.distances[0]:(tauTrial?tauTrial.distance:0.35);
+  const dB=kappaTrial?kappaTrial.distances[1]:(tauTrial?tauTrial.distance:0.75);
+  drawPair(80,dA,active&&active.row===0?active.lit:-1);
+  drawPair(190,dB,active&&active.row===1?active.lit:-1);
+}
+function flashPair(row,intervalMs,done){
+  drawKappaScene({row,lit:0});
+  setTimeout(()=>{drawKappaScene({row,lit:1});
+    setTimeout(()=>{drawKappaScene(null);done();},450);},intervalMs);
+}
+$("btnKappaPlay").addEventListener("click",()=>{
+  kappaTrial=generateKappaTrial(Math.random);tauTrial=null;
+  $("btnKappaA").disabled=$("btnKappaB").disabled=true;fb($("kappaFb"),"");
+  drawKappaScene(null);
+  setTimeout(()=>flashPair(0,kappaTrial.intervalMs,()=>
+    setTimeout(()=>flashPair(1,kappaTrial.intervalMs,()=>{
+      $("btnKappaA").disabled=$("btnKappaB").disabled=false;
+      fb($("kappaFb"),"哪一段的兩個閃爍間隔感覺比較久？");}),600)),500);});
+function answerKappa(choice){if(!kappaTrial)return;
+  const r=recordChoice(kappaTrial,choice);
+  fb($("kappaFb"),`兩段間隔其實完全相同（${kappaTrial.intervalMs} 毫秒）。`+
+    (r.consistent?"你選了距離較大的那段——正是 kappa 效應。":"你選了距離較小的那段，這次沒有被空間誤導。"),"ok");
+  $("btnKappaA").disabled=$("btnKappaB").disabled=true;renderKappaStats();}
+$("btnKappaA").addEventListener("click",()=>answerKappa("A"));
+$("btnKappaB").addEventListener("click",()=>answerKappa("B"));
+$("btnTauPlay").addEventListener("click",()=>{
+  tauTrial=generateTauTrial(Math.random);kappaTrial=null;
+  $("btnTauA").disabled=$("btnTauB").disabled=true;fb($("kappaFb"),"");
+  drawKappaScene(null);
+  setTimeout(()=>flashPair(0,tauTrial.intervals[0],()=>
+    setTimeout(()=>flashPair(1,tauTrial.intervals[1],()=>{
+      $("btnTauA").disabled=$("btnTauB").disabled=false;
+      fb($("kappaFb"),"哪一段的兩個閃爍點距離感覺比較大？");}),600)),500);});
+function answerTau(choice){if(!tauTrial)return;
+  const r=recordChoice(tauTrial,choice);
+  fb($("kappaFb"),`兩段距離其實完全相同（間隔分別為 ${tauTrial.intervals[0]} 與 ${tauTrial.intervals[1]} 毫秒）。`+
+    (r.consistent?"你選了時間較長的那段——正是 tau 效應。":"你選了時間較短的那段，這次沒有被時間誤導。"),"ok");
+  $("btnTauA").disabled=$("btnTauB").disabled=true;renderKappaStats();}
+$("btnTauA").addEventListener("click",()=>answerTau("A"));
+$("btnTauB").addEventListener("click",()=>answerTau("B"));
+function renderKappaStats(){
+  $("kappaStat").textContent=state.kappa.total?state.kappa.consistent+" / "+state.kappa.total:"—";
+  $("tauStat").textContent=state.tau.total?state.tau.consistent+" / "+state.tau.total:"—";
+}
+
+/* --- results --- */
+function drawChart(){
+  const c=$("chart");if(!c)return;const ctx=c.getContext&&c.getContext("2d");
+  if(!ctx)return;
+  const W=c.width,H=c.height,padL=64,padB=46,padT=18,padR=18;
+  ctx.clearRect(0,0,W,H);
+  const pts=state.trials.filter(t=>["reproduction","filled","empty"].includes(t.kind));
+  const maxV=Math.max(10000,...pts.map(t=>Math.max(t.targetMs,t.responseMs)))*1.1;
+  const X=v=>padL+(v/maxV)*(W-padL-padR),Y=v=>H-padB-(v/maxV)*(H-padB-padT);
+  ctx.strokeStyle="#33414f";ctx.fillStyle="#9fb0bf";ctx.font="13px system-ui";
+  for(let s=0;s<=10;s+=2){const v=s*1000;
+    ctx.beginPath();ctx.moveTo(X(v),padT);ctx.lineTo(X(v),H-padB);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();
+    ctx.fillText(s+"s",X(v)-8,H-padB+20);ctx.fillText(s+"s",padL-34,Y(v)+4);}
+  ctx.strokeStyle="#ffb703";ctx.setLineDash([6,5]);ctx.beginPath();
+  ctx.moveTo(X(0),Y(0));ctx.lineTo(X(maxV),Y(maxV));ctx.stroke();ctx.setLineDash([]);
+  const colors={reproduction:"#4cc9f0",filled:"#ffb703",empty:"#80ed99"};
+  for(const t of pts){ctx.beginPath();ctx.arc(X(t.targetMs),Y(t.responseMs),6,0,7);
+    ctx.fillStyle=colors[t.kind];ctx.fill();}
+  ctx.fillStyle="#eef3f7";
+  ctx.fillText("● 複製",padL+10,padT+14);
+  ctx.fillStyle="#ffb703";ctx.fillText("● 填充",padL+80,padT+14);
+  ctx.fillStyle="#80ed99";ctx.fillText("● 空白",padL+150,padT+14);
+}
+function renderResults(){
+  const repro=trialsOf("reproduction"),s=summarize(repro),w=weberFraction(repro);
+  $("rsN").textContent=s.n;
+  $("rsRatio").textContent=s.meanRatio==null?"—":s.meanRatio.toFixed(2);
+  $("rsAbs").textContent=s.meanAbsPct==null?"—":s.meanAbsPct.toFixed(1)+"%";
+  $("rsWeber").textContent=w.weber==null?"—":w.weber.toFixed(3);
+  const rows=Object.keys(KIND_LABELS).map(k=>{const ts=trialsOf(k);if(!ts.length)return "";
+    const sm=summarize(ts);
+    return `<tr><td>${KIND_LABELS[k]}</td><td>${sm.n}</td><td>${sm.meanRatio.toFixed(2)}</td>`+
+      `<td>${sm.meanSignedPct>=0?"+":""}${sm.meanSignedPct.toFixed(1)}%</td><td>${sm.meanAbsPct.toFixed(1)}%</td></tr>`;}).join("");
+  $("kindTable").innerHTML=rows?`<table><tr><th>作業</th><th>試次</th><th>平均比值</th><th>平均偏差</th><th>平均絕對誤差</th></tr>${rows}</table>`
+    :'<p class="note">尚無任何試次，先去做幾個實驗吧。</p>';
+  drawChart();renderKappaStats();
+}
+$("btnReset").addEventListener("click",()=>{resetAll();renderResults();});
+$("btnExport").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({app:"time-perception-lab",state},null,2)],
+    {type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="time-perception-results.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),500);});
+
+load();renderKappaStats();drawKappaScene(null);
+
+window.__app={mulberry32,KIND_LABELS,makeTrial,mean,sd,median,summarize,weberFraction,
+  generateOddball,planFilledEmpty,generateKappaTrial,generateTauTrial,scoreChoice,
+  countChar,RETRO_TEXT,state,recordTrial,trialsOf,beginReproduction,endReproduction,
+  recordChoice,resetAll,setNow,now,save,load,LS_KEY};
+</script>
+</body>
+</html>
